@@ -433,12 +433,15 @@
             </div>
           </div>
           <div>
-            <label for="input-petugas" class="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-emerald-200 mb-1">Petugas / Guru Piket Hari Ini</label>
-            <div class="relative">
-              <input type="text" id="input-petugas" placeholder="Ketik nama guru piket..." class="w-full bg-white text-slate-900 font-semibold text-base sm:text-sm rounded-xl pl-3 pr-9 py-2 border-0 focus:ring-2 focus:ring-emerald-300 outline-none" />
-              <svg class="w-4 h-4 text-slate-400 absolute right-3 top-3 sm:top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-              </svg>
+            <label class="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-emerald-200 mb-1">Tim Guru Piket Hari Ini</label>
+            <div id="header-petugas-box" class="flex items-center justify-between gap-2 bg-white text-slate-900 rounded-xl pl-3 pr-2 py-1.5 min-h-[40px] sm:min-h-[38px] cursor-pointer hover:bg-emerald-50/90 transition" title="Klik untuk menambah atau mengedit tim guru piket di Tab 1">
+              <div class="min-w-0 flex-1 flex items-center gap-2">
+                <span id="header-petugas-count" class="shrink-0 px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-extrabold">0 Org</span>
+                <span id="header-petugas-summary" class="text-xs sm:text-sm font-semibold text-slate-500 truncate">Belum diatur — klik Atur</span>
+              </div>
+              <button type="button" id="btn-header-edit-petugas" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition cursor-pointer">
+                Atur
+              </button>
             </div>
           </div>
         </div>
@@ -535,6 +538,96 @@
             </svg>
             <span>Kirim ke Google Sheets</span>
           </button>
+        </div>
+
+        <!-- Panel Tim Guru Piket Harian (Tambah / Edit 4-5 Guru Piket) -->
+        <div id="petugas-piket-card" class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-xs border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Tim Guru Piket Hari Ini</h2>
+                  <span id="petugas-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">0 Petugas</span>
+                </div>
+                <p id="petugas-helper-text" class="text-[11px] sm:text-xs text-slate-500">Tambahkan 4–5 guru piket yang bertugas hari ini (tersinkron ke WA, Gate Pass &amp; Sheets)</p>
+              </div>
+            </div>
+            <button type="button" id="btn-toggle-petugas-panel" class="shrink-0 px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              <span id="btn-toggle-petugas-label">Tambah / Edit</span>
+            </button>
+          </div>
+
+          <!-- Ringkasan Chip Petugas (Selalu Terlihat) -->
+          <div id="petugas-chips-summary" class="flex flex-wrap gap-1.5"></div>
+
+          <!-- Panel Editor Petugas Piket (Dapat Dibuka / Diciutkan) -->
+          <div id="petugas-editor-panel" class="hidden pt-3 border-t border-slate-200 space-y-3 animate-fade-in">
+            <!-- Daftar Petugas Saat Ini -->
+            <div id="petugas-list-container" class="space-y-2"></div>
+
+            <!-- Form Tambah / Edit Petugas -->
+            <form id="form-petugas-piket" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span id="form-petugas-title" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Tambah Guru Piket Baru</span>
+                <button type="button" id="btn-cancel-edit-petugas" class="hidden text-xs font-bold text-rose-600 hover:underline cursor-pointer">Batal Edit</button>
+              </div>
+              <input type="hidden" id="petugas-edit-id" value="" />
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <div class="sm:col-span-6">
+                  <input type="text" id="petugas-nama-input" list="datalist-guru-piket" required placeholder="Nama guru piket (contoh: Budi Santoso, S.Pd)" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2.5 text-base sm:text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+                  <datalist id="datalist-guru-piket"></datalist>
+                </div>
+                <div class="sm:col-span-4">
+                  <select id="petugas-peran-input" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2.5 text-base sm:text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none">
+                    <option value="Anggota Piket">Anggota Piket</option>
+                    <option value="Koordinator Piket">Koordinator Piket</option>
+                    <option value="Guru BK / Kesiswaan">Guru BK / Kesiswaan</option>
+                    <option value="Staf TU">Staf TU</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <button type="submit" id="btn-submit-petugas" class="w-full h-full min-h-[42px] px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                    + Tambah
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Saran Cepat dari Riwayat Guru Piket -->
+            <div id="saved-petugas-section" class="hidden space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pilih Cepat dari Riwayat Guru Piket:</span>
+                <span class="text-[10px] text-slate-400">Ketuk nama untuk menambah • × untuk hapus saran</span>
+              </div>
+              <div id="saved-petugas-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Tombol Aksi Panel -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <button type="button" id="btn-sync-petugas-sheets" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+                <span>Simpan Daftar Saran Guru ke Sheets</span>
+              </button>
+              <div class="flex gap-2">
+                <button type="button" id="btn-clear-petugas-today" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition cursor-pointer">
+                  Kosongkan Hari Ini
+                </button>
+                <button type="button" id="btn-close-petugas-panel" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs transition cursor-pointer">
+                  Selesai
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Pemilih Kelas Dinamis Horizontal (Pill) -->
@@ -662,6 +755,11 @@
                   <button type="button" class="gp-quick-reason px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition cursor-pointer">Urusan Keluarga</button>
                   <button type="button" class="gp-quick-reason px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition cursor-pointer">Dispensasi Lomba/OSIS</button>
                 </div>
+              </div>
+
+              <div>
+                <label for="gp-petugas" class="block text-xs font-bold text-slate-700 mb-1">5. Diterbitkan Oleh (Guru Piket)</label>
+                <select id="gp-petugas" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2.5 text-base sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none"></select>
               </div>
 
               <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
@@ -872,6 +970,70 @@
                 </svg>
                 <span>Kunci Master</span>
               </button>
+            </div>
+          </div>
+
+          <!-- BAGIAN 0: LAPORAN KONTROL / KEADAAN SISWA PER BULAN (EXCEL) -->
+          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-xs border-2 border-emerald-200/80 space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-base font-extrabold text-slate-900">Laporan Kontrol / Keadaan Siswa per Bulan</h2>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold">Excel (.xlsx)</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    Berisi 5 sheet lengkap: <strong>KEADAAN SISWA</strong>, <strong>MATRIKS ABSENSI (Tgl 1–31)</strong>, <strong>REKAP PER SISWA</strong>, <strong>LOG GATE PASS</strong>, dan <strong>PETUGAS PIKET</strong>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 bg-emerald-50/60 border border-emerald-200/70 rounded-2xl p-3">
+              <div class="sm:col-span-4">
+                <label for="monthly-report-bulan" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-900 mb-1">Bulan Laporan</label>
+                <select id="monthly-report-bulan" class="w-full rounded-xl bg-white border border-emerald-300 px-3 py-2.5 text-base sm:text-sm font-bold text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none">
+                  <option value="1">Januari</option>
+                  <option value="2">Februari</option>
+                  <option value="3">Maret</option>
+                  <option value="4">April</option>
+                  <option value="5">Mei</option>
+                  <option value="6">Juni</option>
+                  <option value="7">Juli</option>
+                  <option value="8">Agustus</option>
+                  <option value="9">September</option>
+                  <option value="10">Oktober</option>
+                  <option value="11">November</option>
+                  <option value="12">Desember</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="monthly-report-tahun" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-900 mb-1">Tahun</label>
+                <select id="monthly-report-tahun" class="w-full rounded-xl bg-white border border-emerald-300 px-3 py-2.5 text-base sm:text-sm font-bold text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none"></select>
+              </div>
+              <div class="col-span-2 sm:col-span-6 flex items-end gap-2">
+                <button type="button" id="btn-check-monthly-report" class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-1.5 min-h-[42px]">
+                  <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  <span>Cek Data</span>
+                </button>
+                <button type="button" id="btn-download-monthly-report" class="flex-[2] px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-xs transition cursor-pointer flex items-center justify-center gap-2 min-h-[42px]">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>Unduh Laporan Bulanan (.xlsx)</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="monthly-report-status" class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-600">
+              Data ditarik langsung dari sheet <strong>DATA_MASTER</strong>, <strong>ABSEN_SISWA</strong>, dan <strong>LOG_GATE_PASS</strong> di Google Sheets. Pastikan laporan harian sudah dikirim agar masuk ke rekap bulanan.
             </div>
           </div>
 
@@ -1125,11 +1287,15 @@
     const IGNORED_SHEET_NAMES = ['ABSEN SISWA', 'REKAP ABSEN SISWA', 'REKAP', 'LOG_ABSEN', 'LOG_GATE_PASS', 'DATA_MASTER', 'ABSEN_SISWA', 'PENGATURAN'];
     const STORAGE_KEY = 'epiket_sekolah_prod_v1';
     const SESSION_AUTH_KEY = 'epiket_front_logged_in_v1';
+    const PERAN_PIKET_OPTIONS = ['Anggota Piket', 'Koordinator Piket', 'Guru BK / Kesiswaan', 'Staf TU'];
 
     let pendingImportedStudents = [];
     let isAdminUnlocked = false;
     let isAppBooted = false;
     let activeProofGatePass = null;
+    let isPetugasPanelOpen = false;
+    let petugasPanelUserToggled = false;
+    let monthlyControlsInitialized = false;
 
     /**
      * =========================================================================
@@ -1145,6 +1311,8 @@
       return {
         tanggal: getTodayISO(),
         petugas: '',
+        petugasList: [],
+        savedGuruPiket: [],
         frontPassword: DEFAULT_FRONT_PASSWORD,
         adminPin: DEFAULT_ADMIN_PIN,
         activeTab: 'tab-absensi',
@@ -1160,21 +1328,93 @@
 
     let appState = loadState();
 
+    function cleanUniqueTeacherNames(list) {
+      const seen = new Set();
+      const result = [];
+      (Array.isArray(list) ? list : []).forEach(item => {
+        const raw = (item && typeof item === 'object') ? item.nama : item;
+        const clean = String(raw || '').trim().replace(/\s+/g, ' ');
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          result.push(clean);
+        }
+      });
+      return result;
+    }
+
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
         const today = getTodayISO();
+
+        // Pastikan savedGuruPiket tetap tersimpan lintas hari
+        const savedTeachers = cleanUniqueTeacherNames(parsed.savedGuruPiket || []);
+
+        // Migrasi dari versi lama yang hanya menyimpan string "petugas"
+        let migratedList = Array.isArray(parsed.petugasList) ? parsed.petugasList : [];
+        if (migratedList.length === 0 && typeof parsed.petugas === 'string' && parsed.petugas.trim()) {
+          migratedList = parsed.petugas
+            .split(',')
+            .map(n => n.trim())
+            .filter(Boolean)
+            .map((nama, idx) => ({ id: 'P-MIG-' + idx + '-' + Date.now(), nama, peran: 'Anggota Piket' }));
+          migratedList.forEach(p => {
+            if (!savedTeachers.some(t => t.toLowerCase() === p.nama.toLowerCase())) {
+              savedTeachers.push(p.nama);
+            }
+          });
+        }
+
         if (parsed.tanggal && parsed.tanggal !== today) {
           parsed.tanggal = today;
           parsed.absensi = {};
           parsed.verifiedKelas = {};
           parsed.gatePasses = [];
+          parsed.petugasList = [];
+          parsed.petugas = '';
+        } else {
+          parsed.petugasList = migratedList;
         }
-        return { ...createDefaultState(), ...parsed };
+        parsed.savedGuruPiket = savedTeachers;
+
+        const merged = { ...createDefaultState(), ...parsed };
+        if (merged.petugasList.length > 0) {
+          merged.petugas = merged.petugasList.map(formatPetugasEntry).join(', ');
+        }
+        return merged;
       } catch (e) {
         return createDefaultState();
+      }
+    }
+
+    function formatPetugasEntry(p) {
+      const nm = String(p && p.nama || '').trim();
+      const pr = String(p && p.peran || '').trim();
+      if (!nm) return '';
+      if (pr === 'Koordinator Piket') return `${nm} (Koordinator)`;
+      if (pr && pr !== 'Anggota Piket') return `${nm} (${pr})`;
+      return nm;
+    }
+
+    function syncPetugasFromList(saveToRoster = true) {
+      appState.petugas = appState.petugasList.map(formatPetugasEntry).filter(Boolean).join(', ');
+      if (saveToRoster) {
+        appState.savedGuruPiket = cleanUniqueTeacherNames(
+          appState.savedGuruPiket.concat(appState.petugasList.map(p => p.nama))
+        );
       }
     }
 
@@ -1517,17 +1757,42 @@
       ctx.font = 'bold 17px Inter, sans-serif';
       ctx.fillText('DITERBITKAN OLEH PETUGAS PIKET:', 48, y);
 
+      const qrBoxSize = 196;
+      const qrX = width - 48 - qrBoxSize;
+      const qrTopRef = y - 18;
+      const petugasMaxWidth = qrX - 76;
+
       y += 36;
       ctx.fillStyle = '#0f172a';
-      ctx.font = '800 24px Inter, sans-serif';
-      ctx.fillText(petugas, 48, y);
+      ctx.font = '800 21px Inter, sans-serif';
+      const pWords = String(petugas || 'Petugas Piket').split(' ');
+      let pLine = '';
+      let pLinesDrawn = 0;
+      for (let i = 0; i < pWords.length; i++) {
+        const testLine = pLine + pWords[i] + ' ';
+        if (ctx.measureText(testLine).width > petugasMaxWidth && pLine) {
+          ctx.fillText(pLine.trim(), 48, y);
+          pLine = pWords[i] + ' ';
+          y += 28;
+          pLinesDrawn++;
+          if (pLinesDrawn >= 3) {
+            pLine = pLine.trim() + '...';
+            break;
+          }
+        } else {
+          pLine = testLine;
+        }
+      }
+      if (pLine.trim()) {
+        ctx.fillText(pLine.trim(), 48, y);
+      }
 
-      y += 38;
+      y += 34;
       ctx.fillStyle = '#065f46';
       ctx.font = 'bold 18px Inter, sans-serif';
       ctx.fillText('✓ Sah & Tercatat pada Sistem E-Piket', 48, y);
 
-      y += 32;
+      y += 30;
       ctx.fillStyle = '#475569';
       ctx.font = 'bold 17px monospace';
       ctx.fillText(`Kode Keaslian: ${authCode}`, 48, y);
@@ -1535,9 +1800,7 @@
       // Gambar QR Code di kanan bawah
       const qrCanvas = document.querySelector('#gp-qr-container canvas');
       const qrImg = document.querySelector('#gp-qr-container img');
-      const qrBoxSize = 196;
-      const qrX = width - 48 - qrBoxSize;
-      const qrY = y - 140;
+      const qrY = Math.min(qrTopRef, height - 130 - qrBoxSize);
 
       ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 3;
@@ -1748,9 +2011,22 @@
       document.getElementById('input-tanggal').value = appState.tanggal;
       document.getElementById('label-hari').textContent = formatTanggalIndonesia(appState.tanggal).hari;
 
-      const inputPetugas = document.getElementById('input-petugas');
-      if (document.activeElement !== inputPetugas) {
-        inputPetugas.value = appState.petugas;
+      const countEl = document.getElementById('header-petugas-count');
+      const summaryEl = document.getElementById('header-petugas-summary');
+      const listP = appState.petugasList || [];
+      if (countEl && summaryEl) {
+        countEl.textContent = `${listP.length} Org`;
+        if (listP.length === 0) {
+          countEl.className = 'shrink-0 px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-extrabold';
+          summaryEl.className = 'text-xs sm:text-sm font-semibold text-slate-400 truncate';
+          summaryEl.textContent = 'Belum diatur — klik Atur';
+        } else {
+          countEl.className = listP.length >= 4
+            ? 'shrink-0 px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-extrabold'
+            : 'shrink-0 px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-extrabold';
+          summaryEl.className = 'text-xs sm:text-sm font-bold text-slate-900 truncate';
+          summaryEl.textContent = listP.map(p => p.nama).join(', ');
+        }
       }
 
       const stats = calculateSchoolStats();
@@ -1806,7 +2082,190 @@
      * 7. TAB 1: ABSEN HARIAN (ROMBEL DINAMIS & KARTU MOBILE-FRIENDLY)
      * =========================================================================
      */
+    function resetPetugasForm() {
+      const form = document.getElementById('form-petugas-piket');
+      if (form) form.reset();
+      const editIdEl = document.getElementById('petugas-edit-id');
+      if (editIdEl) editIdEl.value = '';
+      const titleEl = document.getElementById('form-petugas-title');
+      if (titleEl) titleEl.textContent = 'Tambah Guru Piket Baru';
+      const btnSubmit = document.getElementById('btn-submit-petugas');
+      if (btnSubmit) btnSubmit.textContent = '+ Tambah';
+      const btnCancel = document.getElementById('btn-cancel-edit-petugas');
+      if (btnCancel) btnCancel.classList.add('hidden');
+    }
+
+    function renderPetugasSection() {
+      const list = appState.petugasList || [];
+      if (!petugasPanelUserToggled) {
+        isPetugasPanelOpen = list.length === 0;
+      }
+
+      const countBadge = document.getElementById('petugas-count-badge');
+      const helperText = document.getElementById('petugas-helper-text');
+      const toggleLabel = document.getElementById('btn-toggle-petugas-label');
+      const chipsSummary = document.getElementById('petugas-chips-summary');
+      const editorPanel = document.getElementById('petugas-editor-panel');
+      const listContainer = document.getElementById('petugas-list-container');
+      const datalistEl = document.getElementById('datalist-guru-piket');
+      const savedSection = document.getElementById('saved-petugas-section');
+      const savedChips = document.getElementById('saved-petugas-chips');
+
+      if (!countBadge || !editorPanel) return;
+
+      countBadge.textContent = `${list.length} Petugas`;
+      if (list.length === 0) {
+        countBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
+        helperText.textContent = 'Belum ada guru piket. Tambahkan minimal 4–5 orang guru piket harian.';
+      } else if (list.length < 4) {
+        countBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200';
+        helperText.textContent = `Baru ${list.length} guru piket tercatat. Disarankan 4–5 guru piket per hari.`;
+      } else {
+        countBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        helperText.textContent = `Tim piket lengkap (${list.length} guru). Tersinkron ke header, WA, Gate Pass & Google Sheets.`;
+      }
+
+      toggleLabel.textContent = isPetugasPanelOpen ? 'Tutup Editor' : 'Tambah / Edit';
+      editorPanel.classList.toggle('hidden', !isPetugasPanelOpen);
+
+      // Ringkasan chips
+      if (list.length === 0) {
+        chipsSummary.innerHTML = `<span class="text-xs italic text-slate-400">Belum ada nama guru piket ditambahkan untuk tanggal ${escapeHtml(appState.tanggal)}.</span>`;
+      } else {
+        chipsSummary.innerHTML = list.map((p, idx) => {
+          const isKoord = p.peran === 'Koordinator Piket';
+          const badgeClass = isKoord
+            ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+            : 'bg-slate-100 border-slate-200 text-slate-800';
+          const roleTag = isKoord
+            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-extrabold uppercase">Koord</span>`
+            : (p.peran && p.peran !== 'Anggota Piket'
+              ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[9px] font-bold">${escapeHtml(p.peran)}</span>`
+              : '');
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-bold ${badgeClass}">
+              <span class="w-4 h-4 rounded-full bg-white text-slate-700 border border-slate-300 text-[10px] font-extrabold flex items-center justify-center">${idx + 1}</span>
+              <span>${escapeHtml(p.nama)}</span>
+              ${roleTag}
+            </span>
+          `;
+        }).join('');
+      }
+
+      // Daftar baris editable
+      if (list.length === 0) {
+        listContainer.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4 text-center text-xs text-slate-500">
+            Silakan tambahkan nama 4–5 guru piket melalui formulir di bawah atau pilih cepat dari riwayat.
+          </div>
+        `;
+      } else {
+        listContainer.innerHTML = list.map((p, idx) => {
+          const isKoord = p.peran === 'Koordinator Piket';
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(p.nama)}</div>
+                  <div class="text-[11px] font-semibold ${isKoord ? 'text-emerald-700' : 'text-slate-500'}">${escapeHtml(p.peran || 'Anggota Piket')}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 justify-end shrink-0">
+                <button type="button" data-edit-petugas="${escapeHtml(p.id)}" class="btn-edit-petugas px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-bold transition cursor-pointer">Edit</button>
+                <button type="button" data-del-petugas="${escapeHtml(p.id)}" class="btn-del-petugas px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 text-xs font-bold transition cursor-pointer">Hapus</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listContainer.querySelectorAll('.btn-edit-petugas').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = appState.petugasList.find(x => x.id === btn.dataset.editPetugas);
+            if (!target) return;
+            document.getElementById('petugas-edit-id').value = target.id;
+            document.getElementById('petugas-nama-input').value = target.nama;
+            document.getElementById('petugas-peran-input').value = target.peran || 'Anggota Piket';
+            document.getElementById('form-petugas-title').textContent = 'Edit Data Guru Piket';
+            document.getElementById('btn-submit-petugas').textContent = 'Simpan Edit';
+            document.getElementById('btn-cancel-edit-petugas').classList.remove('hidden');
+            document.getElementById('petugas-nama-input').focus();
+          });
+        });
+
+        listContainer.querySelectorAll('.btn-del-petugas').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.dataset.delPetugas;
+            const target = appState.petugasList.find(x => x.id === targetId);
+            appState.petugasList = appState.petugasList.filter(x => x.id !== targetId);
+            syncPetugasFromList(false);
+            saveState();
+            renderHeaderAndStats();
+            renderPetugasSection();
+            if (target) showToast(`"${target.nama}" dihapus dari tim piket hari ini.`, 'info');
+          });
+        });
+      }
+
+      // Datalist autocomplete
+      const savedAll = cleanUniqueTeacherNames(appState.savedGuruPiket || []);
+      datalistEl.innerHTML = savedAll.map(nm => `<option value="${escapeHtml(nm)}">`).join('');
+
+      // Saran cepat (yang belum masuk list hari ini)
+      const activeLower = new Set(list.map(p => p.nama.toLowerCase()));
+      const suggestions = savedAll.filter(nm => !activeLower.has(nm.toLowerCase()));
+      if (suggestions.length === 0) {
+        savedSection.classList.add('hidden');
+        savedChips.innerHTML = '';
+      } else {
+        savedSection.classList.remove('hidden');
+        savedChips.innerHTML = suggestions.map(nm => `
+          <div class="inline-flex items-center rounded-xl bg-teal-50 border border-teal-200 overflow-hidden">
+            <button type="button" data-quick-teacher="${escapeHtml(nm)}" class="btn-quick-add-teacher px-2.5 py-1.5 text-xs font-bold text-teal-900 hover:bg-teal-100 transition cursor-pointer">
+              + ${escapeHtml(nm)}
+            </button>
+            <button type="button" data-remove-saved-teacher="${escapeHtml(nm)}" title="Hapus dari daftar saran" class="btn-remove-saved-teacher px-2 py-1.5 text-xs font-bold text-teal-600 hover:text-rose-700 hover:bg-rose-50 border-l border-teal-200 transition cursor-pointer">
+              ×
+            </button>
+          </div>
+        `).join('');
+
+        savedChips.querySelectorAll('.btn-quick-add-teacher').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nm = btn.dataset.quickTeacher;
+            if (!nm) return;
+            if (appState.petugasList.some(p => p.nama.toLowerCase() === nm.toLowerCase())) {
+              showToast(`"${nm}" sudah ada di tim piket hari ini.`, 'warning');
+              return;
+            }
+            const defaultPeran = appState.petugasList.length === 0 ? 'Koordinator Piket' : 'Anggota Piket';
+            appState.petugasList.push({
+              id: 'P-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+              nama: nm,
+              peran: defaultPeran
+            });
+            syncPetugasFromList(true);
+            saveState();
+            renderHeaderAndStats();
+            renderPetugasSection();
+            showToast(`"${nm}" ditambahkan ke tim piket!`);
+          });
+        });
+
+        savedChips.querySelectorAll('.btn-remove-saved-teacher').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nm = btn.dataset.removeSavedTeacher;
+            appState.savedGuruPiket = appState.savedGuruPiket.filter(x => x.toLowerCase() !== nm.toLowerCase());
+            saveState();
+            renderPetugasSection();
+            showToast(`"${nm}" dihapus dari daftar saran.`, 'info');
+          });
+        });
+      }
+    }
+
     function renderAbsensiTab() {
+      renderPetugasSection();
       ensureValidSelectedKelas();
       const classes = getDynamicClasses(true);
       const pillContainer = document.getElementById('class-pills-container');
@@ -2044,7 +2503,33 @@
         populateGatePassStudents(gpKelasSelect.value);
       }
 
+      populateGatePassPetugasOptions();
       renderGatePassList();
+    }
+
+    function populateGatePassPetugasOptions() {
+      const select = document.getElementById('gp-petugas');
+      if (!select) return;
+      const list = appState.petugasList || [];
+      const prev = select.value;
+      const opts = [];
+
+      if (list.length === 0) {
+        opts.push(`<option value="Petugas Piket">Petugas Piket</option>`);
+      } else {
+        list.forEach(p => {
+          const val = formatPetugasEntry(p);
+          opts.push(`<option value="${escapeHtml(val)}">${escapeHtml(val)}</option>`);
+        });
+        if (list.length > 1) {
+          const fullTeam = list.map(p => p.nama).join(', ');
+          opts.push(`<option value="${escapeHtml(fullTeam)}">Semua Tim (${list.length} Guru)</option>`);
+        }
+      }
+
+      select.innerHTML = opts.join('');
+      const hasPrev = Array.from(select.options).some(o => o.value === prev);
+      if (hasPrev) select.value = prev;
     }
 
     function populateGatePassStudents(kelas) {
@@ -2155,13 +2640,26 @@
     function generateWhatsAppReportText() {
       const tglInfo = formatTanggalIndonesia(appState.tanggal);
       const stats = calculateSchoolStats();
+      const petugasList = appState.petugasList || [];
       const petugas = appState.petugas.trim() || '-';
       const classes = getDynamicClasses(true);
+
+      const petugasLines = [];
+      if (petugasList.length > 1) {
+        petugasLines.push(`🧑‍🏫 *Petugas Piket (${petugasList.length} Orang):*`);
+        petugasList.forEach((p, idx) => {
+          petugasLines.push(`   ${idx + 1}. ${formatPetugasEntry(p)}`);
+        });
+      } else if (petugasList.length === 1) {
+        petugasLines.push(`🧑‍🏫 Petugas  : ${formatPetugasEntry(petugasList[0])}`);
+      } else {
+        petugasLines.push(`🧑‍🏫 Petugas  : ${petugas}`);
+      }
 
       const lines = [
         `*LAPORAN PIKET HARIAN & KONTROL SISWA*`,
         `📅 Hari/Tgl : ${tglInfo.lengkap}`,
-        `🧑‍🏫 Petugas  : ${petugas}`,
+        ...petugasLines,
         `-----------------------------------`,
         `📊 *RINGKASAN KEHADIRAN*`,
         `• Siswa Aktif : ${stats.total} siswa`,
@@ -2298,6 +2796,601 @@
 
     /**
      * =========================================================================
+     * 9B. LAPORAN KONTROL / KEADAAN SISWA PER BULAN (EXCEL 5 SHEET)
+     * =========================================================================
+     */
+    const NAMA_HARI_SINGKAT = ['Mg', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb'];
+
+    function initMonthlyReportControls() {
+      const bulanEl = document.getElementById('monthly-report-bulan');
+      const tahunEl = document.getElementById('monthly-report-tahun');
+      if (!bulanEl || !tahunEl || monthlyControlsInitialized) return;
+
+      const parts = String(appState.tanggal || getTodayISO()).split('-');
+      const curYear = parseInt(parts[0], 10) || new Date().getFullYear();
+      const curMonth = parseInt(parts[1], 10) || (new Date().getMonth() + 1);
+
+      const years = [];
+      for (let y = curYear + 1; y >= curYear - 3; y--) {
+        years.push(y);
+      }
+      tahunEl.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+      bulanEl.value = String(curMonth);
+      tahunEl.value = String(curYear);
+      monthlyControlsInitialized = true;
+    }
+
+    function setMonthlyReportStatus(htmlContent, tone = 'neutral') {
+      const el = document.getElementById('monthly-report-status');
+      if (!el) return;
+      const toneMap = {
+        neutral: 'rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-600',
+        success: 'rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-900',
+        warning: 'rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900',
+        error: 'rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-900'
+      };
+      el.className = toneMap[tone] || toneMap.neutral;
+      el.innerHTML = htmlContent;
+    }
+
+    function buildAvailableMonthsHtml(availableMonths) {
+      if (!Array.isArray(availableMonths) || availableMonths.length === 0) return '';
+      const chips = availableMonths.map(m =>
+        `<button type="button" data-pick-bulan="${m.monthNumber}" data-pick-tahun="${m.tahun}" class="btn-pick-avail-month px-2 py-0.5 rounded-md bg-white border border-slate-300 hover:border-emerald-500 text-[11px] font-bold text-slate-700 cursor-pointer transition">${escapeHtml(m.bulan)} ${escapeHtml(m.tahun)} (${m.jumlahHari} hr)</button>`
+      ).join(' ');
+      return `<div class="mt-2 flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-semibold">Bulan yang memiliki arsip:</span> ${chips}</div>`;
+    }
+
+    function bindAvailableMonthButtons() {
+      document.querySelectorAll('.btn-pick-avail-month').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('monthly-report-bulan').value = btn.dataset.pickBulan;
+          document.getElementById('monthly-report-tahun').value = btn.dataset.pickTahun;
+          handleCheckMonthlyReport();
+        });
+      });
+    }
+
+    async function fetchMonthlyReportFromSheets(bulanNum, tahunStr) {
+      const url = `${GAS_WEB_APP_URL}?action=GET_MONTHLY_REPORT&bulan=${encodeURIComponent(bulanNum)}&tahun=${encodeURIComponent(tahunStr)}`;
+      const response = await fetch(url);
+      const resJson = await response.json();
+
+      if (resJson.status === 'success' && !Array.isArray(resJson.absensiRecords)) {
+        throw new Error('OUTDATED_GAS');
+      }
+      if (resJson.status !== 'success') {
+        throw new Error(resJson.message || 'Gagal mengambil data laporan bulanan dari server.');
+      }
+      return resJson;
+    }
+
+    async function handleCheckMonthlyReport() {
+      const bulanNum = document.getElementById('monthly-report-bulan').value;
+      const tahunStr = document.getElementById('monthly-report-tahun').value;
+      const btn = document.getElementById('btn-check-monthly-report');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span>Memeriksa...</span>`;
+      setConnectionStatus('syncing', 'Memuat...');
+
+      try {
+        const data = await fetchMonthlyReportFromSheets(bulanNum, tahunStr);
+        setConnectionStatus('connected', 'Terhubung');
+        const totalMaster = (data.masterStudents || []).length;
+        const recDays = (data.recordedDates || []).length;
+        const recRows = (data.absensiRecords || []).length;
+        const gpCount = (data.gatePasses || []).length;
+        const availHtml = buildAvailableMonthsHtml(data.availableMonths);
+
+        if (recDays === 0) {
+          setMonthlyReportStatus(
+            `<strong>Belum ada arsip absensi</strong> untuk <strong>${escapeHtml(data.bulan)} ${escapeHtml(data.tahun)}</strong> di sheet <code>ABSEN_SISWA</code>. Data Master saat ini: <strong>${totalMaster} siswa</strong>, Gate Pass bulan ini: <strong>${gpCount}</strong>. Anda tetap bisa mengunduh tabel Keadaan Siswa kosong/master.${availHtml}`,
+            'warning'
+          );
+        } else {
+          setMonthlyReportStatus(
+            `Siap diunduh! Bulan <strong>${escapeHtml(data.bulan)} ${escapeHtml(data.tahun)}</strong>: <strong>${recDays} hari efektif</strong> (${recRows} baris absensi), <strong>${totalMaster} siswa</strong> di Data Master, dan <strong>${gpCount} catatan Gate Pass</strong>.${availHtml}`,
+            'success'
+          );
+        }
+        bindAvailableMonthButtons();
+      } catch (err) {
+        setConnectionStatus('error', 'Gangguan');
+        if (err.message === 'OUTDATED_GAS') {
+          setMonthlyReportStatus(
+            `<strong>Kode Google Apps Script (Code.gs) belum diperbarui!</strong> Silakan ganti kode di Google Apps Script dengan versi <strong>v4</strong> lalu klik <em>Deploy → Manage deployments → Edit → New version → Deploy</em>.`,
+            'error'
+          );
+        } else {
+          setMonthlyReportStatus(`Gagal memeriksa data bulanan: ${escapeHtml(err.message)}`, 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    async function handleDownloadMonthlyReport() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel (SheetJS) belum termuat.', 'error');
+        return;
+      }
+
+      const bulanNum = document.getElementById('monthly-report-bulan').value;
+      const tahunStr = document.getElementById('monthly-report-tahun').value;
+      const btn = document.getElementById('btn-download-monthly-report');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span>Menarik Data &amp; Membuat Excel...</span>`;
+      setConnectionStatus('syncing', 'Mengunduh...');
+
+      try {
+        const data = await fetchMonthlyReportFromSheets(bulanNum, tahunStr);
+        setConnectionStatus('connected', 'Terhubung');
+        exportMonthlyReportToExcel(data);
+
+        const recDays = (data.recordedDates || []).length;
+        const gpCount = (data.gatePasses || []).length;
+        const availHtml = buildAvailableMonthsHtml(data.availableMonths);
+
+        setMonthlyReportStatus(
+          `✓ File Excel <strong>${escapeHtml(data.bulan)} ${escapeHtml(data.tahun)}</strong> berhasil diunduh (${recDays} hari efektif, ${(data.masterStudents || []).length} siswa master, ${gpCount} Gate Pass).${availHtml}`,
+          recDays > 0 ? 'success' : 'warning'
+        );
+        bindAvailableMonthButtons();
+      } catch (err) {
+        setConnectionStatus('error', 'Gagal');
+        if (err.message === 'OUTDATED_GAS') {
+          setMonthlyReportStatus(
+            `<strong>Kode Google Apps Script (Code.gs) belum diperbarui!</strong> Perbarui ke <strong>v4</strong> lalu Deploy ulang sebagai <em>New version</em> agar fitur unduh laporan bulanan aktif.`,
+            'error'
+          );
+          showToast('Code.gs perlu diperbarui ke v4 & di-deploy ulang!', 'error');
+        } else {
+          setMonthlyReportStatus(`Gagal mengunduh laporan bulanan: ${escapeHtml(err.message)}`, 'error');
+          showToast('Gagal mengunduh laporan bulanan.', 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    function getStudentMatchKey(s) {
+      const nisn = String(s.nisn || '').trim();
+      if (nisn && nisn !== '-') return `NISN:${nisn}`;
+      const noInduk = String(s.noInduk || '').trim();
+      if (noInduk && noInduk !== '-') return `IND:${noInduk}`;
+      return `KN:${String(s.kelas || '').trim().toUpperCase()}|${String(s.nama || '').trim().toUpperCase()}`;
+    }
+
+    function pctCell(num, den) {
+      if (!den || den <= 0) return '-';
+      return { t: 'n', v: num / den, z: '0.0%' };
+    }
+
+    function exportMonthlyReportToExcel(data) {
+      const bulanNama = String(data.bulan || '');
+      const monthNum = parseInt(data.monthNumber, 10) || 1;
+      const tahunStr = String(data.tahun || new Date().getFullYear());
+      const tahunInt = parseInt(tahunStr, 10);
+      const daysInMonth = parseInt(data.daysInMonth, 10) || new Date(tahunInt, monthNum, 0).getDate();
+      const recordedDates = Array.isArray(data.recordedDates) ? [...data.recordedDates].sort() : [];
+      const absensiRecords = Array.isArray(data.absensiRecords) ? data.absensiRecords : [];
+      const gatePasses = Array.isArray(data.gatePasses) ? data.gatePasses : [];
+      const masterStudents = (Array.isArray(data.masterStudents) && data.masterStudents.length > 0)
+        ? data.masterStudents
+        : appState.students;
+
+      const todayInfo = formatTanggalIndonesia(getTodayISO());
+      const wb = XLSX.utils.book_new();
+
+      // Bangun indeks gabungan siswa (DATA_MASTER + siswa historis yang muncul di ABSEN_SISWA bulan itu)
+      const studentMap = new Map();
+      const keyByKelasNama = new Map();
+      const keyByNoInduk = new Map();
+      const keyByNisn = new Map();
+
+      function registerStudent(s, fromMaster) {
+        const clean = {
+          kelas: String(s.kelas || 'LAINNYA').trim().toUpperCase(),
+          nama: String(s.nama || '').trim(),
+          noInduk: String(s.noInduk || '').trim(),
+          nisn: String(s.nisn || '').trim(),
+          jk: String(s.jk || 'L').trim().toUpperCase().startsWith('P') ? 'P' : 'L',
+          status: fromMaster ? String(s.status || 'Aktif').trim() : 'Arsip Absen',
+          fromMaster: !!fromMaster,
+          daily: {},
+          H: 0, S: 0, I: 0, A: 0,
+          notes: [],
+          gatePassCount: 0
+        };
+        const key = getStudentMatchKey(clean);
+        if (!studentMap.has(key)) {
+          studentMap.set(key, clean);
+        } else if (fromMaster && !studentMap.get(key).fromMaster) {
+          const prev = studentMap.get(key);
+          prev.status = clean.status;
+          prev.fromMaster = true;
+        }
+        const entry = studentMap.get(key);
+        if (entry.nisn && entry.nisn !== '-') keyByNisn.set(entry.nisn, key);
+        if (entry.noInduk && entry.noInduk !== '-') keyByNoInduk.set(entry.noInduk, key);
+        keyByKelasNama.set(`${entry.kelas}|${entry.nama.toUpperCase()}`, key);
+        return entry;
+      }
+
+      masterStudents.forEach(s => {
+        if (!s.nama) return;
+        registerStudent(s, true);
+      });
+
+      function resolveStudentEntry(rec) {
+        const nisn = String(rec.nisn || '').trim();
+        const noInduk = String(rec.noInduk || '').trim();
+        const kn = `${String(rec.kelas || '').trim().toUpperCase()}|${String(rec.nama || '').trim().toUpperCase()}`;
+        let foundKey = null;
+        if (nisn && nisn !== '-' && keyByNisn.has(nisn)) foundKey = keyByNisn.get(nisn);
+        else if (noInduk && noInduk !== '-' && keyByNoInduk.has(noInduk)) foundKey = keyByNoInduk.get(noInduk);
+        else if (keyByKelasNama.has(kn)) foundKey = keyByKelasNama.get(kn);
+
+        if (foundKey && studentMap.has(foundKey)) return studentMap.get(foundKey);
+        return registerStudent(rec, false);
+      }
+
+      // Agregasi data per tanggal & per kelas
+      const perDateMap = new Map();
+      const classStatsMap = new Map();
+
+      function ensureClassStat(kls) {
+        const key = String(kls || 'LAINNYA').trim().toUpperCase();
+        if (!classStatsMap.has(key)) {
+          classStatsMap.set(key, {
+            kelas: key,
+            aktifL: 0, aktifP: 0,
+            mutasiMasuk: 0, mutasiKeluar: 0,
+            H: 0, S: 0, I: 0, A: 0,
+            gatePass: 0
+          });
+        }
+        return classStatsMap.get(key);
+      }
+
+      masterStudents.forEach(s => {
+        if (!s.nama) return;
+        const st = ensureClassStat(s.kelas);
+        const isKeluar = s.status === 'Mutasi Keluar';
+        const isMasuk = s.status === 'Mutasi Masuk';
+        const isP = String(s.jk || 'L').trim().toUpperCase().startsWith('P');
+        if (isKeluar) {
+          st.mutasiKeluar++;
+        } else {
+          if (isP) st.aktifP++;
+          else st.aktifL++;
+        }
+        if (isMasuk) st.mutasiMasuk++;
+      });
+
+      absensiRecords.forEach(rec => {
+        const entry = resolveStudentEntry(rec);
+        const stCode = ['H', 'S', 'I', 'A'].includes(rec.status) ? rec.status : 'H';
+        const dayMatch = String(rec.tanggal || '').match(/^\d{4}-\d{2}-(\d{2})$/);
+        const dayNum = dayMatch ? parseInt(dayMatch[1], 10) : 0;
+
+        // Catat ke entry siswa (hindari double counting jika tanggal sama)
+        if (dayNum >= 1 && dayNum <= daysInMonth) {
+          const prevSt = entry.daily[dayNum];
+          if (!prevSt) {
+            entry.daily[dayNum] = stCode;
+            entry[stCode]++;
+          } else if (prevSt !== stCode) {
+            entry[prevSt]--;
+            entry.daily[dayNum] = stCode;
+            entry[stCode]++;
+          }
+        } else {
+          entry[stCode]++;
+        }
+
+        if (stCode !== 'H') {
+          const tglShort = dayNum ? `${String(dayNum).padStart(2, '0')}/${String(monthNum).padStart(2, '0')}` : rec.tanggal;
+          const ketPart = rec.keterangan ? ` (${rec.keterangan})` : '';
+          entry.notes.push(`${tglShort}: ${stCode}${ketPart}`);
+        }
+
+        // Statistik kelas
+        const cs = ensureClassStat(rec.kelas || entry.kelas);
+        cs[stCode]++;
+
+        // Statistik tanggal / petugas
+        const tglKey = rec.tanggal || '-';
+        if (!perDateMap.has(tglKey)) {
+          perDateMap.set(tglKey, {
+            tanggal: tglKey,
+            hari: rec.hari || formatTanggalIndonesia(tglKey).hari,
+            petugasSet: new Set(),
+            H: 0, S: 0, I: 0, A: 0,
+            gatePass: 0
+          });
+        }
+        const dStat = perDateMap.get(tglKey);
+        dStat[stCode]++;
+        if (rec.petugas) dStat.petugasSet.add(rec.petugas);
+      });
+
+      gatePasses.forEach(gp => {
+        const cs = ensureClassStat(gp.kelas);
+        cs.gatePass++;
+
+        const knKey = `${String(gp.kelas || '').trim().toUpperCase()}|${String(gp.nama || '').trim().toUpperCase()}`;
+        if (keyByKelasNama.has(knKey)) {
+          studentMap.get(keyByKelasNama.get(knKey)).gatePassCount++;
+        }
+
+        const tglKey = gp.tanggal || '-';
+        if (!perDateMap.has(tglKey)) {
+          perDateMap.set(tglKey, {
+            tanggal: tglKey,
+            hari: formatTanggalIndonesia(tglKey).hari,
+            petugasSet: new Set(),
+            H: 0, S: 0, I: 0, A: 0,
+            gatePass: 0
+          });
+        }
+        const dStat = perDateMap.get(tglKey);
+        dStat.gatePass++;
+        if (gp.petugas) dStat.petugasSet.add(gp.petugas);
+      });
+
+      const sortedClasses = Array.from(classStatsMap.keys()).sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+      const sortedStudents = Array.from(studentMap.values()).sort((a, b) => {
+        const kc = a.kelas.localeCompare(b.kelas, 'id', { numeric: true });
+        if (kc !== 0) return kc;
+        return a.nama.localeCompare(b.nama, 'id');
+      });
+
+      // -----------------------------------------------------------------------
+      // SHEET 1: KEADAAN SISWA (Rekapitulasi Kontrol & Keadaan Siswa per Kelas)
+      // -----------------------------------------------------------------------
+      const s1 = [
+        ['PEMERINTAH PROVINSI RIAU • DINAS PENDIDIKAN'],
+        ['SMA NEGERI 2 KAMPAR'],
+        ['Jl. Rumbio - Kebun Durian Km. 01 Kec. Kampar'],
+        [`LAPORAN KONTROL & KEADAAN SISWA — BULAN ${bulanNama.toUpperCase()} ${tahunStr}`],
+        [],
+        ['Bulan / Tahun', `: ${bulanNama} ${tahunStr}`, '', '', 'Hari Efektif Tercatat', `: ${recordedDates.length} hari`, '', '', 'Tanggal Unduh', `: ${todayInfo.lengkap}`],
+        ['Sumber Data', ': Google Sheets (E-Piket)', '', '', 'Total Kelas', `: ${sortedClasses.length} rombel`, '', '', 'Catatan Gate Pass', `: ${gatePasses.length} kejadian`],
+        [],
+        ['NO', 'KELAS', 'SISWA AKTIF', '', '', 'MUTASI', '', 'REKAP ABSENSI BULAN INI', '', '', '', 'TOTAL', 'KEHADIRAN', 'GATE'],
+        ['', '', 'L', 'P', 'JML', 'MASUK', 'KELUAR', 'H', 'S', 'I', 'A', 'ABSEN', '% HADIR', 'PASS']
+      ];
+
+      let totL = 0, totP = 0, totMasuk = 0, totKeluar = 0, totH = 0, totS = 0, totI = 0, totA = 0, totGp = 0;
+
+      sortedClasses.forEach((kls, idx) => {
+        const cs = classStatsMap.get(kls);
+        const jmlAktif = cs.aktifL + cs.aktifP;
+        const jmlAbsen = cs.S + cs.I + cs.A;
+        const jmlRecord = cs.H + jmlAbsen;
+
+        totL += cs.aktifL;
+        totP += cs.aktifP;
+        totMasuk += cs.mutasiMasuk;
+        totKeluar += cs.mutasiKeluar;
+        totH += cs.H;
+        totS += cs.S;
+        totI += cs.I;
+        totA += cs.A;
+        totGp += cs.gatePass;
+
+        s1.push([
+          idx + 1, kls, cs.aktifL, cs.aktifP, jmlAktif,
+          cs.mutasiMasuk, cs.mutasiKeluar,
+          cs.H, cs.S, cs.I, cs.A, jmlAbsen,
+          pctCell(cs.H, jmlRecord), cs.gatePass
+        ]);
+      });
+
+      const grandAktif = totL + totP;
+      const grandAbsen = totS + totI + totA;
+      const grandRecord = totH + grandAbsen;
+      s1.push([
+        '', 'JUMLAH TOTAL', totL, totP, grandAktif,
+        totMasuk, totKeluar,
+        totH, totS, totI, totA, grandAbsen,
+        pctCell(totH, grandRecord), totGp
+      ]);
+
+      s1.push([]);
+      s1.push([`Catatan: Jumlah Siswa Aktif & Mutasi mengacu pada status di sheet DATA_MASTER saat laporan diunduh; angka H/S/I/A & Gate Pass dihitung dari arsip bulan ${bulanNama} ${tahunStr}.`]);
+      s1.push([]);
+      s1.push(['', 'Mengetahui,', '', '', '', '', '', '', '', `Kampar, ${todayInfo.lengkap.replace(/^[^,]+,\s*/, '')}`]);
+      s1.push(['', 'Kepala SMA Negeri 2 Kampar', '', '', '', '', '', '', '', 'Koordinator Piket / Waka Kesiswaan']);
+      s1.push([]);
+      s1.push([]);
+      s1.push([]);
+      s1.push(['', '( ........................................ )', '', '', '', '', '', '', '', '( ........................................ )']);
+      s1.push(['', 'NIP.', '', '', '', '', '', '', '', 'NIP.']);
+
+      const ws1 = XLSX.utils.aoa_to_sheet(s1);
+      const lastDataRow1 = 10 + sortedClasses.length;
+      ws1['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 13 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 13 } },
+        { s: { r: 2, c: 0 }, e: { r: 2, c: 13 } },
+        { s: { r: 3, c: 0 }, e: { r: 3, c: 13 } },
+        { s: { r: 8, c: 0 }, e: { r: 9, c: 0 } },
+        { s: { r: 8, c: 1 }, e: { r: 9, c: 1 } },
+        { s: { r: 8, c: 2 }, e: { r: 8, c: 4 } },
+        { s: { r: 8, c: 5 }, e: { r: 8, c: 6 } },
+        { s: { r: 8, c: 7 }, e: { r: 8, c: 10 } },
+        { s: { r: lastDataRow1 + 2, c: 0 }, e: { r: lastDataRow1 + 2, c: 13 } }
+      ];
+      ws1['!cols'] = [
+        { wch: 5 }, { wch: 13 }, { wch: 6 }, { wch: 6 }, { wch: 7 },
+        { wch: 8 }, { wch: 8 }, { wch: 7 }, { wch: 6 }, { wch: 6 },
+        { wch: 6 }, { wch: 8 }, { wch: 10 }, { wch: 8 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws1, 'KEADAAN SISWA');
+
+      // -----------------------------------------------------------------------
+      // SHEET 2: MATRIKS ABSENSI (Tanggal 1 s/d Akhir Bulan)
+      // -----------------------------------------------------------------------
+      const dayHeaders = [];
+      const dayNamesRow = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        dayHeaders.push(d);
+        const dt = new Date(tahunInt, monthNum - 1, d);
+        dayNamesRow.push(NAMA_HARI_SINGKAT[dt.getDay()]);
+      }
+      const totalCols2 = 6 + daysInMonth + 6;
+      const s2 = [
+        [`MATRIKS KONTROL KEHADIRAN HARIAN SISWA — ${bulanNama.toUpperCase()} ${tahunStr}`],
+        [`SMA NEGERI 2 KAMPAR • Hari Efektif Tercatat: ${recordedDates.length} hari • Kode: H=Hadir, S=Sakit, I=Izin, A=Alfa`],
+        [],
+        ['NO', 'KELAS', 'NO INDUK', 'NISN', 'NAMA SISWA', 'L/P', ...dayHeaders, 'H', 'S', 'I', 'A', 'JML', '% HADIR'],
+        ['', '', '', '', '', '', ...dayNamesRow, '', '', '', '', 'HARI', '']
+      ];
+
+      const dailyTotals = { H: {}, S: {}, I: {}, A: {} };
+      for (let d = 1; d <= daysInMonth; d++) {
+        dailyTotals.H[d] = 0; dailyTotals.S[d] = 0; dailyTotals.I[d] = 0; dailyTotals.A[d] = 0;
+      }
+
+      sortedStudents.forEach((st, idx) => {
+        const rowDays = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const code = st.daily[d] || '';
+          rowDays.push(code);
+          if (code && dailyTotals[code]) dailyTotals[code][d]++;
+        }
+        const jmlHari = st.H + st.S + st.I + st.A;
+        s2.push([
+          idx + 1, st.kelas, st.noInduk, st.nisn, st.nama, st.jk,
+          ...rowDays, st.H, st.S, st.I, st.A, jmlHari, pctCell(st.H, jmlHari)
+        ]);
+      });
+
+      s2.push([]);
+      ['H', 'S', 'I', 'A'].forEach(code => {
+        const label = code === 'H' ? 'TOTAL HADIR (H)' : (code === 'S' ? 'TOTAL SAKIT (S)' : (code === 'I' ? 'TOTAL IZIN (I)' : 'TOTAL ALFA (A)'));
+        const sumRow = [];
+        let grand = 0;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const v = dailyTotals[code][d];
+          sumRow.push(v || '');
+          grand += v;
+        }
+        s2.push(['', '', '', '', label, '', ...sumRow, code === 'H' ? grand : '', code === 'S' ? grand : '', code === 'I' ? grand : '', code === 'A' ? grand : '', '', '']);
+      });
+
+      const ws2 = XLSX.utils.aoa_to_sheet(s2);
+      ws2['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: totalCols2 - 1 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: totalCols2 - 1 } },
+        { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } },
+        { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } },
+        { s: { r: 3, c: 2 }, e: { r: 4, c: 2 } },
+        { s: { r: 3, c: 3 }, e: { r: 4, c: 3 } },
+        { s: { r: 3, c: 4 }, e: { r: 4, c: 4 } },
+        { s: { r: 3, c: 5 }, e: { r: 4, c: 5 } },
+        { s: { r: 3, c: 6 + daysInMonth + 5 }, e: { r: 4, c: 6 + daysInMonth + 5 } }
+      ];
+      ws2['!cols'] = [
+        { wch: 5 }, { wch: 11 }, { wch: 11 }, { wch: 13 }, { wch: 28 }, { wch: 5 },
+        ...Array.from({ length: daysInMonth }, () => ({ wch: 3.4 })),
+        { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 6 }, { wch: 9 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws2, 'MATRIKS ABSENSI');
+
+      // -----------------------------------------------------------------------
+      // SHEET 3: REKAP PER SISWA (Ringkasan + Rincian Tanggal Ketidakhadiran)
+      // -----------------------------------------------------------------------
+      const s3 = [
+        [`REKAPITULASI ABSENSI & KETERANGAN PER SISWA — ${bulanNama.toUpperCase()} ${tahunStr}`],
+        [`SMA NEGERI 2 KAMPAR`],
+        [],
+        ['NO', 'KELAS', 'NO INDUK', 'NISN', 'NAMA SISWA', 'L/P', 'STATUS', 'H', 'S', 'I', 'A', 'GATE PASS', '% HADIR', 'RINCIAN TANGGAL & KETERANGAN']
+      ];
+      sortedStudents.forEach((st, idx) => {
+        const jml = st.H + st.S + st.I + st.A;
+        s3.push([
+          idx + 1, st.kelas, st.noInduk, st.nisn, st.nama, st.jk, st.status,
+          st.H, st.S, st.I, st.A, st.gatePassCount, pctCell(st.H, jml),
+          st.notes.join('; ')
+        ]);
+      });
+      const ws3 = XLSX.utils.aoa_to_sheet(s3);
+      ws3['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 13 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 13 } }
+      ];
+      ws3['!cols'] = [
+        { wch: 5 }, { wch: 11 }, { wch: 11 }, { wch: 13 }, { wch: 28 }, { wch: 5 }, { wch: 14 },
+        { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 10 }, { wch: 9 }, { wch: 48 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws3, 'REKAP PER SISWA');
+
+      // -----------------------------------------------------------------------
+      // SHEET 4: LOG GATE PASS BULANAN
+      // -----------------------------------------------------------------------
+      const s4 = [
+        [`LOG GATE PASS (TERLAMBAT / IZIN KELUAR / PULANG CEPAT) — ${bulanNama.toUpperCase()} ${tahunStr}`],
+        [`SMA NEGERI 2 KAMPAR`],
+        [],
+        ['NO', 'ID REG', 'TANGGAL', 'JAM', 'KELAS', 'NAMA SISWA', 'KATEGORI', 'ALASAN', 'PETUGAS PIKET']
+      ];
+      const sortedGp = [...gatePasses].sort((a, b) => (a.tanggal + a.jam).localeCompare(b.tanggal + b.jam));
+      sortedGp.forEach((gp, idx) => {
+        s4.push([idx + 1, gp.id, gp.tanggal, gp.jam, gp.kelas, gp.nama, gp.kategori, gp.alasan, gp.petugas]);
+      });
+      const ws4 = XLSX.utils.aoa_to_sheet(s4);
+      ws4['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 8 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 8 } }
+      ];
+      ws4['!cols'] = [
+        { wch: 5 }, { wch: 18 }, { wch: 12 }, { wch: 8 }, { wch: 11 }, { wch: 26 }, { wch: 22 }, { wch: 32 }, { wch: 28 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws4, 'LOG GATE PASS');
+
+      // -----------------------------------------------------------------------
+      // SHEET 5: PETUGAS PIKET HARIAN BULANAN
+      // -----------------------------------------------------------------------
+      const s5 = [
+        [`REKAP PELAKSANAAN & PETUGAS PIKET HARIAN — ${bulanNama.toUpperCase()} ${tahunStr}`],
+        [`SMA NEGERI 2 KAMPAR`],
+        [],
+        ['NO', 'TANGGAL', 'HARI', 'TIM GURU PIKET', 'SISWA TERDATA', 'H', 'S', 'I', 'A', '% HADIR', 'GATE PASS']
+      ];
+      const sortedDates = Array.from(perDateMap.keys()).sort();
+      sortedDates.forEach((tgl, idx) => {
+        const d = perDateMap.get(tgl);
+        const totalD = d.H + d.S + d.I + d.A;
+        s5.push([
+          idx + 1, tgl, d.hari, Array.from(d.petugasSet).join(' | ') || '-',
+          totalD, d.H, d.S, d.I, d.A, pctCell(d.H, totalD), d.gatePass
+        ]);
+      });
+      const ws5 = XLSX.utils.aoa_to_sheet(s5);
+      ws5['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } }
+      ];
+      ws5['!cols'] = [
+        { wch: 5 }, { wch: 12 }, { wch: 10 }, { wch: 46 }, { wch: 14 },
+        { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 10 }, { wch: 10 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws5, 'PETUGAS PIKET');
+
+      const safeBulan = bulanNama.replace(/[^a-zA-Z0-9]/g, '_');
+      XLSX.writeFile(wb, `Laporan_Kontrol_Keadaan_Siswa_${safeBulan}_${tahunStr}.xlsx`);
+      showToast(`Laporan Bulanan ${bulanNama} ${tahunStr} berhasil diunduh!`);
+    }
+
+    /**
+     * =========================================================================
      * 10. TAB 4: DATA MASTER DENGAN KUNCI PIN ADMIN & IMPORT EXCEL
      * =========================================================================
      */
@@ -2326,6 +3419,8 @@
 
       lockScreen.classList.add('hidden');
       unlockedContent.classList.remove('hidden');
+
+      initMonthlyReportControls();
 
       const allClasses = getDynamicClasses(false);
       document.getElementById('datalist-kelas').innerHTML = allClasses.map(c => `<option value="${c}">`).join('');
@@ -2666,6 +3761,11 @@
             if (resJson.config.adminPin) {
               appState.adminPin = String(resJson.config.adminPin).trim();
             }
+            if (Array.isArray(resJson.config.daftarGuruPiket)) {
+              appState.savedGuruPiket = cleanUniqueTeacherNames(
+                appState.savedGuruPiket.concat(resJson.config.daftarGuruPiket)
+              );
+            }
           }
 
           if (resJson.students.length > 0) {
@@ -2689,6 +3789,7 @@
             if (!silent) showToast(`Data terbaru dimuat (${appState.students.length} siswa).`);
           } else {
             saveState();
+            if (appState.activeTab === 'tab-absensi') renderPetugasSection();
             if (!silent) showToast('Terhubung ke server (DATA_MASTER di Sheets masih kosong).', 'info');
           }
         } else {
@@ -2721,6 +3822,7 @@
           bulan: tglInfo.bulan,
           tahun: tglInfo.tahun,
           petugas: appState.petugas.trim() || 'Petugas Piket',
+          petugasList: appState.petugasList || [],
           stats: calculateSchoolStats(),
           absensiRows: getCombinedRowsForExport(),
           gatePasses: appState.gatePasses,
@@ -2785,6 +3887,52 @@
         console.error(err);
         setConnectionStatus('error', 'Terputus');
         showToast('Gagal menjangkau server Google Sheets.', 'error');
+      } finally {
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.innerHTML = origHtml;
+        }
+      }
+    }
+
+    async function pushGuruPiketListToSheets(triggerBtn = null) {
+      const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.innerHTML = `<span>Menyimpan Daftar...</span>`;
+      }
+      setConnectionStatus('syncing', 'Mengirim...');
+
+      try {
+        const allNames = cleanUniqueTeacherNames(
+          (appState.savedGuruPiket || []).concat((appState.petugasList || []).map(p => p.nama))
+        );
+        const response = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'SAVE_GURU_PIKET',
+            daftarGuruPiket: allNames,
+            merge: false
+          })
+        });
+        const resJson = await response.json();
+        if (resJson.status === 'success') {
+          if (Array.isArray(resJson.daftarGuruPiket)) {
+            appState.savedGuruPiket = cleanUniqueTeacherNames(resJson.daftarGuruPiket);
+            saveState();
+            renderPetugasSection();
+          }
+          setConnectionStatus('connected', 'Tersimpan');
+          showToast(resJson.message || 'Daftar saran guru piket disimpan ke Google Sheets!');
+        } else {
+          setConnectionStatus('error', 'Gagal');
+          showToast(resJson.message || 'Pastikan Code.gs sudah diperbarui ke v4 & di-deploy ulang.', 'error');
+        }
+      } catch (err) {
+        console.error(err);
+        setConnectionStatus('error', 'Terputus');
+        showToast('Gagal menyimpan daftar guru piket ke Google Sheets.', 'error');
       } finally {
         if (triggerBtn) {
           triggerBtn.disabled = false;
@@ -2908,10 +4056,85 @@
         if (appState.activeTab === 'tab-rekap') renderRekapTab();
       });
 
-      document.getElementById('input-petugas').addEventListener('input', e => {
-        appState.petugas = e.target.value;
+      const openPetugasFromHeader = () => {
+        petugasPanelUserToggled = true;
+        isPetugasPanelOpen = true;
+        switchTab('tab-absensi');
+        setTimeout(() => {
+          const card = document.getElementById('petugas-piket-card');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const inp = document.getElementById('petugas-nama-input');
+          if (inp) inp.focus();
+        }, 120);
+      };
+      document.getElementById('header-petugas-box').addEventListener('click', openPetugasFromHeader);
+      document.getElementById('btn-header-edit-petugas').addEventListener('click', e => {
+        e.stopPropagation();
+        openPetugasFromHeader();
+      });
+
+      // --- PANEL TIM GURU PIKET HARIAN (TAB 1) ---
+      document.getElementById('btn-toggle-petugas-panel').addEventListener('click', () => {
+        petugasPanelUserToggled = true;
+        isPetugasPanelOpen = !isPetugasPanelOpen;
+        renderPetugasSection();
+      });
+      document.getElementById('btn-close-petugas-panel').addEventListener('click', () => {
+        petugasPanelUserToggled = true;
+        isPetugasPanelOpen = false;
+        resetPetugasForm();
+        renderPetugasSection();
+      });
+      document.getElementById('btn-cancel-edit-petugas').addEventListener('click', resetPetugasForm);
+      document.getElementById('btn-sync-petugas-sheets').addEventListener('click', function () {
+        pushGuruPiketListToSheets(this);
+      });
+      document.getElementById('btn-clear-petugas-today').addEventListener('click', () => {
+        if ((appState.petugasList || []).length === 0) return;
+        openConfirmModal('Kosongkan Tim Piket Hari Ini?', 'Daftar guru piket untuk hari ini akan dikosongkan. Riwayat saran guru tetap tersimpan.', () => {
+          appState.petugasList = [];
+          syncPetugasFromList(false);
+          resetPetugasForm();
+          saveState();
+          renderHeaderAndStats();
+          renderPetugasSection();
+          showToast('Tim guru piket hari ini dikosongkan.', 'info');
+        });
+      });
+
+      document.getElementById('form-petugas-piket').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('petugas-edit-id').value;
+        const nama = document.getElementById('petugas-nama-input').value.trim().replace(/\s+/g, ' ');
+        const peran = document.getElementById('petugas-peran-input').value;
+        if (!nama) return;
+
+        if (editId) {
+          const idx = appState.petugasList.findIndex(p => p.id === editId);
+          if (idx !== -1) {
+            appState.petugasList[idx] = { ...appState.petugasList[idx], nama, peran };
+            showToast(`Data guru piket "${nama}" diperbarui!`);
+          }
+        } else {
+          const dup = appState.petugasList.some(p => p.nama.toLowerCase() === nama.toLowerCase());
+          if (dup) {
+            showToast(`"${nama}" sudah tercatat dalam tim piket hari ini.`, 'warning');
+            return;
+          }
+          appState.petugasList.push({
+            id: 'P-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            nama,
+            peran
+          });
+          showToast(`"${nama}" ditambahkan ke tim piket!`);
+        }
+
+        syncPetugasFromList(true);
+        resetPetugasForm();
         saveState();
-        if (appState.activeTab === 'tab-rekap') renderRekapTab();
+        renderHeaderAndStats();
+        renderPetugasSection();
+        document.getElementById('petugas-nama-input').focus();
       });
 
       document.getElementById('btn-refresh-sync').addEventListener('click', () => {
@@ -3000,7 +4223,7 @@
           kategori,
           jam,
           alasan,
-          petugas: appState.petugas.trim() || 'Petugas Piket',
+          petugas: (document.getElementById('gp-petugas') && document.getElementById('gp-petugas').value) || appState.petugas.trim() || 'Petugas Piket',
           returned: false
         };
         newGatePass.authCode = generateGatePassSignature(newGatePass, appState.tanggal);
@@ -3092,6 +4315,8 @@
       document.getElementById('btn-sync-master-only').addEventListener('click', function () {
         pushMasterOnlyToGoogleSheets(this);
       });
+      document.getElementById('btn-check-monthly-report').addEventListener('click', handleCheckMonthlyReport);
+      document.getElementById('btn-download-monthly-report').addEventListener('click', handleDownloadMonthlyReport);
 
       // --- MODAL GANTI PASSWORD DEPAN ---
       const frontPassModal = document.getElementById('change-front-pass-modal');
